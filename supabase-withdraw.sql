@@ -1,7 +1,7 @@
 -- 사소한 재판: 고소 취하. supabase-ip-limit.sql 다음에 한 번 실행한다.
--- 접수할 때 만든 열쇠를 글쓴이의 브라우저에 한 번만 주고, 열쇠가 맞을 때만 지운다.
+-- 접수할 때 만든 열쇠를 글쓴이의 브라우저에 한 번만 주고, 열쇠가 맞을 때만 내린다.
 
--- 열쇠는 원본이 아니라 해시만 둔다. 방문자가 API로 볼 수 없는 스키마이고, 사건이 지워지면 함께 지워진다.
+-- 열쇠는 원본이 아니라 해시만 둔다. 방문자가 API로 볼 수 없는 스키마이고, 관리자가 사건을 지우면 함께 지워진다.
 create table trial_private.case_keys (
   case_id bigint primary key references public.trial_cases (id) on delete cascade,
   key_hash text not null
@@ -40,17 +40,19 @@ $$;
 revoke all on function public.trial_file(text, text) from public, authenticated;
 grant execute on function public.trial_file(text, text) to anon;
 
--- 취하: 그 사건의 열쇠가 맞으면 사건과 표를 지우고 true, 아니면 아무것도 하지 않고 false
-create function public.trial_withdraw(case_id bigint, withdraw_key uuid)
+-- 취하: 그 사건의 열쇠가 맞으면 지우지 않고 숨긴 뒤 true, 아니면 아무것도 하지 않고 false
+create or replace function public.trial_withdraw(case_id bigint, withdraw_key uuid)
 returns boolean
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  delete from public.trial_cases as c
-  using trial_private.case_keys as k
+  update public.trial_cases as c
+  set hidden = true
+  from trial_private.case_keys as k
   where c.id = trial_withdraw.case_id
+    and not c.hidden
     and k.case_id = c.id
     and k.key_hash = encode(sha256(convert_to(trial_withdraw.withdraw_key::text, 'UTF8')), 'hex');
   return found;

@@ -299,14 +299,10 @@ async function submitWithdraw(event) {
       $("withdrawError").textContent = "취하할 수 없습니다. 이미 내려갔거나 이 브라우저에서 올린 사건이 아닙니다.";
       return;
     }
-    delete keys[c.id];
-    delete votes[c.id];
-    save("trial.keys", keys);
-    save("trial.votes", votes);
     cases = cases.filter((other) => other !== c);
     $("withdrawDialog").close();
     showFirst();
-    $("notice").textContent = `${caseNo(c)} 고소를 취하했습니다. 사건과 판결을 모두 지웠습니다.`;
+    $("notice").textContent = `${caseNo(c)} 고소를 취하했습니다. 이제 사이트에 보이지 않습니다.`;
   } catch {
     $("withdrawError").textContent = "취하하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.";
   } finally {

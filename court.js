@@ -29,7 +29,7 @@ const court = {
     body: JSON.stringify({ title, story }),
   }),
 
-  // 열쇠가 맞아서 지웠으면 true
+  // 열쇠가 맞아서 사이트에서 내렸으면 true
   withdraw: (id, key) => courtRequest("/rpc/trial_withdraw", {
     method: "POST",
     body: JSON.stringify({ case_id: id, withdraw_key: key }),
