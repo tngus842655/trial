@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사소한 재판 | 유죄인지 무죄인지 도장을 찍어 주세요</title>
+<meta name="description" content="탕수육에 묻지도 않고 소스를 부은 죄, 한 입만 달라더니 절반을 먹은 죄. 사소한 사건을 고소하고, 다른 사람의 사건에 유죄나 무죄 도장을 찍는 곳입니다.">
+<link rel="canonical" href="https://tngus842655.github.io/trial/">
+<meta name="theme-color" content="#2a6a4e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="사소한 재판 | 유죄인지 무죄인지 도장을 찍어 주세요">
+<meta property="og:description" content="별것 아닌 일이라도 판결은 받아 봐야죠. 재판장은 당신입니다.">
+<meta property="og:url" content="https://tngus842655.github.io/trial/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://tngus842655.github.io/trial/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="탕수육에 묻지도 않고 소스를 부은 죄라고 적힌 사건 기록에 빨간 유죄 도장이 찍혀 있는 모습">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232a6a4e'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23fdfefc' stroke='%23cf2a1c' stroke-width='3'/%3E%3Cpath d='M11 16h10' stroke='%23cf2a1c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Song+Myung&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>사소한 재판</h1>
+  <p>별것 아닌 일이라도 판결은 받아 봐야죠. 재판장은 당신입니다.</p>
+  <button type="button" class="file-open" id="fileOpen">고소하기</button>
+</header>
+
+<main class="desk">
+  <section class="bench" aria-label="지금 맡은 사건">
+    <div class="pile">
+      <article class="paper" id="paper" hidden>
+        <dl class="form">
+          <div><dt>사건</dt><dd id="caseNo"></dd></div>
+          <div><dt>접수</dt><dd id="caseDate"></dd></div>
+        </dl>
+        <h2 id="caseTitle"></h2>
+        <p class="story" id="caseStory"></p>
+        <div class="verdict">
+          <div id="tally" aria-live="polite"></div>
+          <div class="spot" id="spot"><span>(인)</span></div>
+        </div>
+      </article>
+      <p class="blank" id="blank">사건 기록을 가져오는 중입니다.</p>
+    </div>
+
+    <div class="stamps" id="stamps" hidden>
+      <button type="button" class="stamp guilty" data-verdict="guilty" aria-label="유죄 도장 찍기">
+        <svg viewBox="0 0 140 136" aria-hidden="true"><path class="grip" d="M70 4c17 0 28 11 28 26 0 13-9 19-12 30-2 8 0 16 4 24H50c4-8 6-16 4-24-3-11-12-17-12-30C42 15 53 4 70 4z"/><path class="body" d="M22 82h96a10 10 0 0 1 10 10v32a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V92a10 10 0 0 1 10-10z"/><text x="70" y="118">유죄</text></svg>
+      </button>
+      <button type="button" class="stamp innocent" data-verdict="innocent" aria-label="무죄 도장 찍기">
+        <svg viewBox="0 0 140 136" aria-hidden="true"><path class="grip" d="M70 4c17 0 28 11 28 26 0 13-9 19-12 30-2 8 0 16 4 24H50c4-8 6-16 4-24-3-11-12-17-12-30C42 15 53 4 70 4z"/><path class="body" d="M22 82h96a10 10 0 0 1 10 10v32a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V92a10 10 0 0 1 10-10z"/><text x="70" y="118">무죄</text></svg>
+      </button>
+    </div>
+    <div class="after" id="after" hidden>
+      <button type="button" class="next" id="next">다음 사건</button>
+    </div>
+    <p class="side" id="side" hidden>
+      <button type="button" id="share">이 사건 친구에게 보내기</button>
+      <button type="button" id="withdraw" hidden>고소 취하하기</button>
+    </p>
+    <p class="notice" id="notice" role="status"></p>
+  </section>
+
+  <section class="ledger" aria-labelledby="ledgerTitle">
+    <div class="ledger-head">
+      <h2 id="ledgerTitle">사건 대장</h2>
+      <div class="sort" role="group" aria-label="정렬">
+        <button type="button" data-sort="new" aria-pressed="true">최신</button>
+        <button type="button" data-sort="hot" aria-pressed="false">도장 많은 순</button>
+      </div>
+      <label class="only-open"><input type="checkbox" id="onlyOpen" autocomplete="off">미판결만 보기</label>
+    </div>
+    <ol id="list"></ol>
+  </section>
+</main>
+
+<footer class="fine">
+  도배를 막으려고 같은 와이파이나 통신망에서는 사건마다 도장 5개, 고소는 하루 10건까지만 받습니다. 횟수를 세는 데 쓰는 접속 IP는 알아볼 수 없는 값으로 바꿔 저장합니다.
+</footer>
+
+<dialog id="fileDialog" aria-labelledby="fileTitle">
+  <form id="fileForm">
+    <h2 id="fileTitle">고소장</h2>
+    <label for="title">무슨 죄인가요</label>
+    <input id="title" name="title" maxlength="40" autocomplete="off" placeholder="예: 치킨 다리 두 개를 다 먹은 죄">
+    <label for="story">어떤 사정이 있었나요 <span id="storyCount">0/300</span></label>
+    <textarea id="story" name="story" rows="6" maxlength="300" placeholder="상대방의 변명도 같이 적으면 판결이 더 공정해집니다."></textarea>
+    <p class="rule">누구나 볼 수 있으니 실명, 연락처, 학교나 회사 이름은 적지 마세요. 올린 뒤에는 고칠 수 없고, 취하는 지금 이 브라우저에서만 할 수 있습니다.</p>
+    <p class="error" id="fileError" role="alert"></p>
+    <div class="file-actions">
+      <button type="button" class="quit" id="fileClose">그만두기</button>
+      <button type="submit" class="confirm" id="fileSubmit">접수하기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="withdrawDialog" aria-labelledby="withdrawTitle">
+  <form id="withdrawForm">
+    <h2 id="withdrawTitle">고소 취하서</h2>
+    <p class="withdraw-case" id="withdrawCase"></p>
+    <p>이 사건과 지금까지 받은 판결을 모두 지웁니다. 지운 뒤에는 되돌릴 수 없습니다.</p>
+    <p class="error" id="withdrawError" role="alert"></p>
+    <div class="file-actions">
+      <button type="button" class="quit" id="withdrawClose">그만두기</button>
+      <button type="submit" class="confirm" id="withdrawSubmit">취하하기</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="court.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
