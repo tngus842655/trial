@@ -190,6 +190,8 @@ h1 {
 .row .n { min-width: 34px; color: var(--pale); text-align: right; font-variant-numeric: tabular-nums; }
 
 .fine { max-width: 62ch; margin-top: 40px; color: var(--on-mat); font-size: 14px; }
+.fine p + p { margin-top: 8px; }
+.fine a { color: inherit; }
 
 /* 고소장 */
 dialog {

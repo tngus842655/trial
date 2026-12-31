@@ -6,6 +6,7 @@ let cases = [];
 let current = null;
 let sort = "new";
 let busy = false;
+let landed = false; // 들어오자마자 주소를 바꾸면 방문 한 번이 조회수 두 번으로 잡힌다. 첫 사건은 주소를 그대로 둔다.
 
 // 브라우저에 남겨 두는 기록. 저장이 막힌 브라우저에서는 창을 닫을 때까지만 기억한다.
 function load(name) {
@@ -61,7 +62,8 @@ function showCase(c) {
   showTally();
   showControls();
   drawList();
-  history.replaceState(null, "", `?case=${c.id}`);
+  if (landed) history.replaceState(null, "", `?case=${c.id}`);
+  landed = true;
 }
 
 function showBlank(message) {
@@ -365,6 +367,7 @@ async function start() {
       if (linked) cases.push(linked);
       else gone = true;
     }
+    landed = gone; // 내려간 사건의 주소는 남겨 두지 않는다.
     showFirst(linked);
     if (gone) $("notice").textContent = "링크로 들어온 사건은 취하됐거나 내려갔습니다. 대신 다른 사건을 보여 드립니다.";
   } catch {
